@@ -277,14 +277,16 @@ class PreprocessedData:
         #        assert last_trades_sample.trades[j] in self.all_trades[trade_ts]
 
         # resample trades to the orderbook timestamps (to avoid misalignment of features)
+        # DISABLED: the resampled intervals are filled from the trade tape of the whole file, so they contain
+        # trades which had not been reported yet at the time of the sample (not available at inference)
 
-        for i in range( raw_sample_count ):
-            end_ts = int( raw_samples[i*2].orderbook_ts.timestamp() )
-            if i > 0:                
-                start_ts = int( raw_samples[(i-1)*2].orderbook_ts.timestamp() )
-            else:
-                start_ts = end_ts - 120
-            raw_samples[i*2+1] = self.get_interval_trades( start_ts, end_ts )
+        #for i in range( raw_sample_count ):
+        #    end_ts = int( raw_samples[i*2].orderbook_ts.timestamp() )
+        #    if i > 0:                
+        #        start_ts = int( raw_samples[(i-1)*2].orderbook_ts.timestamp() )
+        #    else:
+        #        start_ts = end_ts - 120
+        #    raw_samples[i*2+1] = self.get_interval_trades( start_ts, end_ts )
 
         # extract features from orderbook & last trades
 
@@ -786,7 +788,6 @@ def preprocess_file_for_inference(ticker:str, filename:str):
         trend_steps_count = int(config['TimeSeries']['TrendStepsCount'])
         prior_steps_count = int(config['TimeSeries']['PriorStepsCount'])
         future_steps_count = int(config['TimeSeries']['FutureStepsCount'])
-        future_interval = float(config['TimeSeries']['FutureInterval'])
         priority_tail_threshold = float(config['TimeSeries']['PriorityTailThreshold'])
 
         raw_samples = TkIO.read_at_path( join( data_path, filename) )

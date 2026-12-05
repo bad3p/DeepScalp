@@ -49,7 +49,7 @@ def gather_data_iteration(ticker:str, data_path:str, market_data_file_extension:
             share = TkInstrument(client, config, InstrumentType.INSTRUMENT_TYPE_SHARE, ticker, "TQBR")
             share_trading_status = share.trading_status()
             if share_trading_status == SecurityTradingStatus.SECURITY_TRADING_STATUS_NORMAL_TRADING: # or share_trading_status == SecurityTradingStatus.SECURITY_TRADING_STATUS_DEALER_NORMAL_TRADING:
-                last_trades_end_date = now() 
+                last_trades_end_date = now() + timedelta( minutes=1 )
                 last_trades_start_date = now() - timedelta( minutes=last_trades_period_in_minutes )
                 order_book = TkOrderbook( share.get_order_book(orderbook_depth) )
                 last_trades_response = share.get_last_trades( last_trades_start_date, last_trades_end_date, TradeSourceType.TRADE_SOURCE_UNSPECIFIED )
