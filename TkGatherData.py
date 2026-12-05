@@ -32,7 +32,7 @@ from TkModules.TkPersistentQueue import TkPersistentQueue
 # Gather data iteration
 #------------------------------------------------------------------------------------------------------------------------
 
-def gather_data_iteration(ticker:str, data_path:str, market_data_file_extension:str, orderbook_depth:int, last_trades_period_in_minutes:int, use_mpc:bool):
+def gather_data_iteration(ticker:str, data_path:str, market_data_file_extension:str, orderbook_depth:int, last_trades_lookback_period_in_minutes:int, last_trades_lookahead_period_in_minutes:int, use_mpc:bool):
 
     TOKEN = os.environ["TK_TOKEN"]
 
@@ -49,8 +49,8 @@ def gather_data_iteration(ticker:str, data_path:str, market_data_file_extension:
             share = TkInstrument(client, config, InstrumentType.INSTRUMENT_TYPE_SHARE, ticker, "TQBR")
             share_trading_status = share.trading_status()
             if share_trading_status == SecurityTradingStatus.SECURITY_TRADING_STATUS_NORMAL_TRADING: # or share_trading_status == SecurityTradingStatus.SECURITY_TRADING_STATUS_DEALER_NORMAL_TRADING:
-                last_trades_end_date = now() + timedelta( minutes=1 )
-                last_trades_start_date = now() - timedelta( minutes=last_trades_period_in_minutes )
+                last_trades_end_date = now() + timedelta( minutes=last_trades_lookahead_period_in_minutes )
+                last_trades_start_date = now() - timedelta( minutes=last_trades_lookback_period_in_minutes )
                 order_book = TkOrderbook( share.get_order_book(orderbook_depth) )
                 last_trades_response = share.get_last_trades( last_trades_start_date, last_trades_end_date, TradeSourceType.TRADE_SOURCE_UNSPECIFIED )
                 last_trades = TkLastTrades( last_trades_response )
@@ -116,7 +116,8 @@ if __name__ ==  '__main__':
     gather_data_queue_filename = config['Paths']['GatherDataQueueFileName']
     market_data_file_extension = config['Paths']['MarketDataFileExtension']
     orderbook_depth = int(config['GatherData']['OrderBookDepth'])
-    last_trades_period_in_minutes = int(config['GatherData']['LastTradesPeriodInMinutes'])
+    last_trades_lookback_period_in_minutes = int(config['GatherData']['LastTradesLookbackPeriodInMinutes'])
+    last_trades_lookahead_period_in_minutes = int(config['GatherData']['LastTradesLookaheadPeriodInMinutes'])
     max_iteration_time = int(config['GatherData']['MaxIterationTime'])
     allowed_tickers = json.loads(config['GatherData']['Tickers'])
     regularize_gathering = config['GatherData']['RegularizeGathering'] == "True"
@@ -143,7 +144,7 @@ if __name__ ==  '__main__':
 
             if use_mpc:
 
-                process = multiprocessing.Process(target=gather_data_iteration, args=(ticker, data_path, market_data_file_extension, orderbook_depth, last_trades_period_in_minutes, True))
+                process = multiprocessing.Process(target=gather_data_iteration, args=(ticker, data_path, market_data_file_extension, orderbook_depth, last_trades_lookback_period_in_minutes, last_trades_lookahead_period_in_minutes, True))
                 process.daemon = True
                 process.start()
 
@@ -177,7 +178,7 @@ if __name__ ==  '__main__':
             else: # not mpc
 
                 start_time = time.time()
-                gather_data_iteration( ticker, data_path, market_data_file_extension, orderbook_depth, last_trades_period_in_minutes, False )
+                gather_data_iteration( ticker, data_path, market_data_file_extension, orderbook_depth, last_trades_lookback_period_in_minutes, last_trades_lookahead_period_in_minutes, False )
                 end_time = time.time()
                 gathering_time = (end_time-start_time)
 
