@@ -257,16 +257,37 @@ class PreprocessedData:
 
         self.all_trades = {}
 
+        # Consecutive samples overlap, so the same trade is reported several times. The most recent sample is
+        # authoritative for the period it covers (starting at its oldest trade): everything merged so far in that
+        # period is replaced by the content of the sample. This way
+        #  - identical prints (same price, quantity, time and direction) are kept, they are separate fills
+        #  - records which the API has revised later (reported once, absent in the following samples) are dropped
+        newest_trade_ts = None
+
         for i in range( raw_sample_count ):
             last_trades_sample = raw_samples[i*2+1]
+            if len( last_trades_sample.trades ) == 0:
+                continue # empty response: nothing to confirm or to replace
+            start_time = min( trade[2] for trade in last_trades_sample.trades )
+            start_ts = int( start_time.timestamp() )
+            if newest_trade_ts != None:
+                for trade_ts in range( start_ts, newest_trade_ts+1 ):
+                    if trade_ts in self.all_trades:
+                        if trade_ts == start_ts:
+                            older_trades = [trade for trade in self.all_trades[trade_ts] if trade[2] < start_time]
+                            if len( older_trades ) > 0:
+                                self.all_trades[trade_ts] = older_trades
+                                continue
+                        del self.all_trades[trade_ts]
             for j in range( len(last_trades_sample.trades) ):
-                trade_time = last_trades_sample.trades[j][2]
-                trade_ts = int( trade_time.timestamp() )
+                trade = last_trades_sample.trades[j]
+                trade_ts = int( trade[2].timestamp() )
                 if trade_ts in self.all_trades:
-                    if not last_trades_sample.trades[j] in self.all_trades[trade_ts]:
-                        self.all_trades[trade_ts].append( last_trades_sample.trades[j] )
+                    self.all_trades[trade_ts].append( trade )
                 else:
-                    self.all_trades[trade_ts] = [last_trades_sample.trades[j]]
+                    self.all_trades[trade_ts] = [trade]
+                if newest_trade_ts == None or trade_ts > newest_trade_ts:
+                    newest_trade_ts = trade_ts
 
         #for i in range( raw_sample_count ):
         #    last_trades_sample = raw_samples[i*2+1]
