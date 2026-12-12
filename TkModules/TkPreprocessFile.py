@@ -733,7 +733,7 @@ def preprocess_file_for_training(output_queue, ticker:str, is_test_data_source:b
             callback_indices = [start_range + int(i / 10.0 * range_len) for i in range(1,10)]
 
             hasheable_sample_width = data.sample_width() * prior_steps_count
-            sample_lhs = LSHash(lshash_size, hasheable_sample_width) 
+            #sample_lhs = LSHash(lshash_size, hasheable_sample_width)
             step = 0
 
             for i in range( start_range, end_range+1 ):
@@ -756,11 +756,14 @@ def preprocess_file_for_training(output_queue, ticker:str, is_test_data_source:b
                 ts_short_target = short_future_trades[i].tolist()
 
                 # sample similatiry check
-                lsh_query = sample_lhs.query( ts_input, num_results=1 )
-                if len(lsh_query) > 0 and lsh_query[0][1] <= ts_sample_similatiry:
-                    print( "Too similar sample, skipped: ", lsh_query[0][1])
-                    continue
-                sample_lhs.index( ts_input )
+                # DISABLED: nearly all samples fall into the same hash bucket (the hash is dominated by few large-scale
+                # features), so the cost is quadratic in the number of samples, while no sample is ever rejected
+
+                #lsh_query = sample_lhs.query( ts_input, num_results=1 )
+                #if len(lsh_query) > 0 and lsh_query[0][1] <= ts_sample_similatiry:
+                #    print( "Too similar sample, skipped: ", lsh_query[0][1])
+                #    continue
+                #sample_lhs.index( ts_input )
                 
                 ts_target_left_tail = long_future_trades_tails[i][0]
                 ts_target_right_tail = long_future_trades_tails[i][1]

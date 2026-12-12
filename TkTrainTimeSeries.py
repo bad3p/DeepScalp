@@ -435,18 +435,20 @@ with Client(TOKEN, target=INVEST_GRPC_API) as client:
         TkUI.set_series_from_tensor("x_axis_true_training","y_axis_true_training","training_decoded_target_series", long_target_true, display_batch_id)
 
         long_js_loss = TkTimeSeriesForecaster.js_divergence_from_logits(y_long, long_target_true)
-        #long_kl_loss = TkTimeSeriesForecaster.kl_divergence_from_logits(y_long, long_target_true)
+        long_kl_loss = TkTimeSeriesForecaster.kl_divergence_from_logits(y_long, long_target_true)
         long_emd_loss = TkTimeSeriesForecaster.emd_1d_from_logits(y_long, long_target_true)
         #long_emd_mse_loss = TkTimeSeriesForecaster.emd_mse_1d_from_logits(y_long, long_target_true)
         
-        y_long_recon_loss = ( ( long_emd_loss + long_js_loss * 0.005 ) * sample_loss_weights ).mean() # TODO: configure js_loss weight
+        y_long_recon_loss = ( ( long_emd_loss + long_js_loss * 0.005 + long_kl_loss * 0.05 ) * sample_loss_weights ).mean() # TODO: configure js_loss and kl_loss weights
+        # kl_loss keeps the gradient alive when softmax saturates (emd_loss and js_loss have zero gradient there)
         
         short_js_loss = TkTimeSeriesForecaster.js_divergence_from_logits(y_short, short_target_true)
-        #short_kl_loss = TkTimeSeriesForecaster.kl_divergence_from_logits(y_short, short_target_true)
+        short_kl_loss = TkTimeSeriesForecaster.kl_divergence_from_logits(y_short, short_target_true)
         short_emd_loss = TkTimeSeriesForecaster.emd_1d_from_logits(y_short, short_target_true)
         #short_emd_mse_loss = TkTimeSeriesForecaster.emd_mse_1d_from_logits(y_short, short_target_true)
 
-        y_short_recon_loss = ( ( short_emd_loss + short_js_loss * 0.005 ) * sample_loss_weights ).mean() # TODO: configure js_loss weight
+        y_short_recon_loss = ( ( short_emd_loss + short_js_loss * 0.005 + short_kl_loss * 0.05 ) * sample_loss_weights ).mean() # TODO: configure js_loss and kl_loss weights
+        # kl_loss keeps the gradient alive when softmax saturates (emd_loss and js_loss have zero gradient there)
 
         # print( y_regime_loss.mean().item(), y_trend_loss.mean().item(), y_recon_loss.mean().item() )
         # print( ts_smooth_epoch, regime_loss_weight.get_value( ts_smooth_epoch ), trend_loss_weight.get_value( ts_smooth_epoch ) )

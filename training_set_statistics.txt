@@ -1,6 +1,6 @@
-num_samples = 7277368
-num_ordinary_samples = 2034703
-num_priority_samples = 107822
-weight_ordinary = 1.1183730161783765
-weight_priority = 0.014816070865180928
+num_samples = 882986
+num_ordinary_samples = 356992
+num_priority_samples = 1270
+weight_ordinary = 1.6172034437692104
+weight_priority = 0.0014383014000221973
 

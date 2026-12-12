@@ -168,7 +168,7 @@ if __name__ == "__main__":
                 date_and_filename = files_by_ticker[ticker][i]
                 date = date_and_filename[0]
                 filename = date_and_filename[1]
-                is_test_data_source = i+1 >= num_training_data_sources
+                is_test_data_source = i >= num_training_data_sources
 
                 data_sources.append( (ticker, is_test_data_source, filename) )
 

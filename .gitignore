@@ -10,3 +10,4 @@ Data/*.index
 .trash/
 profile.pyspy
 .vscode/*
+Data/
